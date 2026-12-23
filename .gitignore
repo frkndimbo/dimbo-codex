@@ -22,6 +22,11 @@ inbox/*
 !config/
 config/*
 !config/config.toml.template
+!config/agents.toml
+!config/skills-core.json
+!adapters/
+!adapters/antigravity/
+!adapters/antigravity/shared.md
 
 # Tracked Addy Osmani agent-skills imports
 !skills/api-and-interface-design/
@@ -84,6 +89,8 @@ config/*
 !skills/magic-ui-generator/SKILL.md
 !skills/linux-host-ops/SKILL.md
 !skills/linux-host-ops/
+!skills/universal-defensive-coding/
+!skills/universal-defensive-coding/SKILL.md
 
 !.git/
 

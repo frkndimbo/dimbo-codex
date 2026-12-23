@@ -1,18 +1,13 @@
 # Tokenomics Policy
 
-One-line summary: maximize reasoning quality by routing expensive context and models only to spec, eval, and review stages.
+Use only the context and verification justified by the task risk.
 
-## Model Routing
-- Default: medium profile for search, edits, local tests, doc cleanup, and bounded refactors.
-- Deep: `cx/gpt-5.5-xhigh` for Spec Design, Eval Design, security review, architecture review, MCP/config changes, and final Diff Review.
-- Research: deep model only for synthesis; use tools/subagents for collection and filtering.
-- Subagents: use for inventory, grep summaries, test-output reduction, and paper/source extraction; avoid open-ended delegation.
-
-## Skill Profiles
-- Use generated profile files: `minimal`, `build`, `research`, `linux`, `security`, `agent-dev`, `frontend`, `deep`.
-- Launch example: `codex --profile research`.
-- Regenerate local profile files with `rtk run "sh scripts/generate_skill_profiles.sh"`.
-- Do not keep all 288 saved skills visible for routine work.
+## Routing
+- T0: questions, inspections and non-coding tasks. Skip coding skills unless reviewing code.
+- T1: small low-risk edits. Use focused checks and inline principles.
+- T2: features, external integrations, complex debugging or refactoring. Use spec, evaluation and diff review.
+- T3: auth, DB, infrastructure, permissions or agent configuration. Also check failure recovery and rollback, even for one file.
+- Keep the active router. Delegate only if authorized and useful. Read `universal-defensive-coding` once when applicable, not the entire skill catalog.
 
 ## Context Compression
 - Every instruction doc starts with a one-line summary.

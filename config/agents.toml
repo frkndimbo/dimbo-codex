@@ -1,0 +1,18 @@
+version = 1
+
+[install]
+files = [
+  "AGENTS.md", "RTK.md", "WORKFLOW.md", "VERIFY.md", "SKILLS_POLICY.md",
+  "SPEC_DESIGN.md", "EVAL_DESIGN.md", "DIFF_REVIEW.md", "TOKENOMICS.md",
+  "config/agents.toml", "config/skills-core.json", "config/config.toml.template",
+  "adapters/antigravity/shared.md", "scripts/agent_config.py", "scripts/agent_files.py",
+  "scripts/check_skill_hygiene.py", "scripts/config_guard.sh",
+  "scripts/install.sh", "scripts/install.ps1",
+  "skills/idea-refine/examples.md", "skills/idea-refine/frameworks.md",
+  "skills/idea-refine/refinement-criteria.md", "skills/idea-refine/scripts/idea-refine.sh",
+]
+
+[antigravity]
+rule = "rules/codex-shared.md"
+skills = "skills.json"
+catalog = "~/.codex/skills"

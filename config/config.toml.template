@@ -1,4 +1,5 @@
 # Safe Codex config template. Copy to ~/.codex/config.toml only on fresh setup.
+# 9Router multi-model setup: change model slug to switch providers.
 
 model_reasoning_effort = "high"
 approvals_reviewer = "user"
@@ -7,6 +8,16 @@ plan_mode_reasoning_effort = "xhigh"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 web_search = "cached"
+
+# 9Router: universal model proxy - all model switching handled at router level.
+# Uncomment and set your preferred model slug from 9Router catalog.
+# model = "glm-cn/glm-5.2"
+# model_provider = "9router"
+
+[model_providers.9router]
+name = "9Router"
+base_url = "http://127.0.0.1:20128/v1"
+wire_api = "responses"
 
 [features]
 memories = true

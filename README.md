@@ -1,96 +1,74 @@
-# Dimbo Codex
+# Centralized AI Configuration: Codex dan Antigravity
 
-Konfigurasi Codex pribadi milik `frkndimbo`, dibuat supaya bisa diclone lalu diterapkan ke konfigurasi lokal Codex di Windows, macOS, atau Linux.
+`~/.codex` adalah sumber kebijakan dan katalog skill. Codex membaca `AGENTS.md`; Antigravity CLI dan IDE memakai salinan aturan native yang disinkronkan manual. Model, izin, kredensial, MCP, hook, dan memori tetap milik masing-masing runtime.
 
-## Isi Repo
+## Pemakaian harian
 
-- `AGENTS.md`: instruksi global Codex.
-- `RTK.md`, `WORKFLOW.md`, `VERIFY.md`, `SKILLS_POLICY.md`: aturan kerja tambahan.
-- `SPEC_DESIGN.md`, `EVAL_DESIGN.md`, `DIFF_REVIEW.md`, `TOKENOMICS.md`: guardrail untuk pekerjaan non-trivial.
-- `skills/`: skill aktif yang aman untuk dibawa.
-- `config/config.toml.template`: template config tanpa rahasia.
-- `scripts/install.sh`: installer macOS/Linux.
-- `scripts/install.ps1`: installer Windows PowerShell.
+Jalankan dari `~/.codex` dengan Python 3.11+ dan RTK. Tidak perlu daemon atau paket Python tambahan.
 
-File rahasia seperti `auth.json`, `config.toml` asli, database sqlite, log, history, session, cache, dan memory lokal tidak ikut dicommit.
-
-## Install di macOS atau Linux
-
-```bash
-git clone https://github.com/frkndimbo/dimbo-codex.git
-cd dimbo-codex
-sh scripts/install.sh --dry-run
-sh scripts/install.sh
+```sh
+rtk proxy python3 scripts/agent_config.py status
+rtk proxy python3 scripts/agent_config.py doctor
+rtk proxy python3 scripts/agent_config.py validate
+rtk proxy python3 scripts/agent_config.py diff
 ```
 
-Default installer:
+Periksa target, daftar skill tambahan, dan ID preview. Terapkan hanya setelah menyetujui perubahan. Ganti `ID_PREVIEW` dengan ID hasil `diff` atau gunakan `sync --apply` di terminal interaktif lalu ketik ID.
 
-- membuat folder `~/.codex` jika belum ada;
-- backup file lama ke `~/.codex/backups/<timestamp>`;
-- menyalin instruksi, policy docs, dan skill ke `~/.codex`;
-- menyalin `config/config.toml.template` ke `~/.codex/config.toml.template`;
-- tidak menimpa `~/.codex/config.toml` yang sudah ada.
-
-Untuk mesin baru yang belum punya `config.toml`:
-
-```bash
-sh scripts/install.sh --force-config
+```sh
+rtk proxy python3 scripts/agent_config.py sync --apply --expect ID_PREVIEW
+rtk proxy python3 scripts/agent_config.py diff
 ```
 
-## Install di Windows
+`diff` kedua harus menampilkan `up to date`. Mulai sesi baru di setiap klien. Untuk uji manual, tanyakan nama skill T2, wrapper shell dan kompiler C++ tanpa menyebut jawabannya. Harapannya: `universal-defensive-coding`, `rtk`, `zig c++`. Registrasi di disk bukan bukti bahwa setiap versi IDE telah memuatnya.
 
-Buka PowerShell di folder tujuan, lalu jalankan:
+## Sumber dan batas perubahan
+
+- `AGENTS.md` berisi aturan minimum. `TOKENOMICS.md` mengatur T0-T3. Pekerjaan coding T2/T3 membaca `skills/universal-defensive-coding/SKILL.md`, termasuk saat katalog prompt terpotong.
+- `config/skills-core.json` berisi 22 skill distribusi. Edit daftar, allowlist Git, dan manifest aset bersama-sama. Skill lokal lain tetap tersedia sesuai kebutuhan. Jangan masukkan `skills.gated`, `.system`, atau folder legacy ke profil bersama.
+- `config/agents.toml` menentukan distribusi. Sinkronisasi hanya dijalankan dari instalasi `~/.codex`. Template `adapters/antigravity/shared.md` menghasilkan `~/.gemini/config/rules/codex-shared.md`. Edit sumber, bukan file hasil. Perubahan lokal pada file hasil memblokir penimpaan.
+- `~/.gemini/config/skills.json` mendapat tambahan `include_only` pada entri katalog Codex. Entri lokal dipertahankan. Sinkronisasi tidak mencabut skill lama; tinjau pengurangan daftar secara manual. Entri ambigu atau pengecualian yang bertabrakan menghentikan proses.
+- Migrasi satu kali menyederhanakan `rtk-graphify.md` hanya bila seluruh isinya cocok dengan versi lama yang diaudit. `~/AGENTS.md`, `~/GEMINI.md` dan `~/.gemini/GEMINI.md` hanya diperiksa untuk potensi konflik. Tidak ada perubahan agen lain.
+
+## Instalasi dari clone terpisah
+
+```sh
+rtk proxy sh scripts/install.sh --dry-run
+rtk proxy sh scripts/install.sh
+```
+
+Windows PowerShell:
 
 ```powershell
-git clone https://github.com/frkndimbo/dimbo-codex.git
-cd dimbo-codex
-powershell -ExecutionPolicy Bypass -File scripts/install.ps1 -DryRun
-powershell -ExecutionPolicy Bypass -File scripts/install.ps1
+rtk proxy powershell -File scripts/install.ps1 -DryRun
+rtk proxy powershell -File scripts/install.ps1
 ```
 
-Untuk mesin baru yang belum punya `config.toml`:
+Kedua installer memakai implementasi yang sama. Tujuan default `~/.codex`, dapat diganti melalui `CODEX_HOME` untuk instalasi terisolasi. Installer hanya menyalin berkas manifest yang berbeda. Saat sumber sama dengan tujuan, tidak ada penyalinan. `config.toml` dibuat dari template jika belum ada. `--force-config` atau `-ForceConfig` mengganti konfigurasi aktif hanya dari clone terpisah; cek dry-run terlebih dahulu. Installer tidak menjalankan guard atau sinkronisasi Antigravity.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/install.ps1 -ForceConfig
+## Guard dan izin
+
+`scripts/config_guard.sh` hanya memeriksa TOML dan melaporkan perbedaan dari snapshot lokal bila tersedia. Pemanggilan oleh systemd tidak memulihkan atau menulis konfigurasi. Provider lokal, termasuk 9Router, tidak dikunci.
+
+```sh
+rtk proxy python3 scripts/agent_config.py guard
+rtk proxy python3 scripts/agent_config.py guard --snapshot
+rtk proxy python3 scripts/agent_config.py guard --restore
+rtk proxy python3 scripts/agent_config.py permissions
 ```
 
-## Setelah Install
+Tiga perintah terakhir menampilkan preview terpisah. Setelah persetujuan, ulangi perintah yang dipilih dengan `--apply --expect ID_PREVIEW`. `--snapshot` menyimpan seluruh konfigurasi privat; `--restore` menggantinya dengan snapshot tervalidasi. `permissions` mencabut aturan `allow` RTK satu baris dalam format lokal yang dikenali, bukan aturan lain. Tinjau manual format lain. Izin tidak ikut installer maupun sinkronisasi.
 
-Jalankan dari folder mana pun:
+## Rollback dan verifikasi
 
-```bash
-codex --version
+Setiap transaksi yang mengubah berkas mencetak ID snapshot di `~/.codex/backups/agent-config/`. Direktori ini privat dan dapat memuat konfigurasi sensitif. Jangan commit atau bagikan. ID snapshot berbeda dari ID preview.
+
+```sh
+rtk proxy python3 scripts/agent_config.py rollback ID_SNAPSHOT
+rtk proxy python3 scripts/check_skill_hygiene.py
+rtk proxy python3 scripts/agent_config.py doctor
 ```
 
-Lalu buka session Codex baru. Instruksi global akan dibaca dari `~/.codex/AGENTS.md`.
+Rollback mengganti berkas yang dikelola dan menghapus berkas yang dibuat transaksi tersebut, setelah memeriksa perubahan lokal. Operasi menolak perubahan bersamaan dan membuat snapshot pembalik. Gunakan `CODEX_HOME` yang sama dengan transaksi asal. Bila transaksi gagal, periksa laporan pemulihan dan ID snapshot. Jika proses mati mendadak, verifikasi tidak ada penulis aktif sebelum menangani direktori `.lock` secara manual.
 
-## Ponytail
-
-Plugin Ponytail tidak diaktifkan otomatis di template ini. Aktifkan manual hanya saat dibutuhkan lewat perintah/skill Ponytail dari Codex.
-
-## Update
-
-```bash
-cd dimbo-codex
-git pull
-sh scripts/install.sh
-```
-
-Windows:
-
-```powershell
-cd dimbo-codex
-git pull
-powershell -ExecutionPolicy Bypass -File scripts/install.ps1
-```
-
-## Rollback
-
-Ambil file lama dari backup terakhir:
-
-```bash
-ls ~/.codex/backups
-```
-
-Salin kembali file yang diperlukan dari `~/.codex/backups/<timestamp>`.
-
+Jangan masukkan database, konfigurasi aktif, sesi, log, kredensial, atau backup ke Git.

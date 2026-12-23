@@ -2,7 +2,9 @@
 
 ## Core Rule
 - For non-trivial work, inspect available saved skills and use the minimal relevant set.
-- Non-trivial means touching >=2 files, using an external library/API, or producing output that will be committed or deployed. Single-file edits, config lookups, and inline Q&A are trivial.
+- Classify by risk per `TOKENOMICS.md`, not just file count. Normally load 1-3 relevant skills.
+- Apply core coding principles to small edits. For non-trivial implementation, debugging, refactoring or review, load `universal-defensive-coding` before choosing additional skills. Do not automatically stack review, simplification and security skills. Skip coding skills on non-coding requests.
+- `config/skills-core.json` lists the shared distribution. Other active skills are available on demand, not registered en masse. Keep native agent-only tools and memory local.
 - If the user explicitly names a skill, load and follow it for that turn.
 - Announce selected skill names in the first working update.
 - If no exact skill match exists, proceed with the closest relevant skill or no skill; do not invent unavailable skills.
@@ -53,4 +55,4 @@
 - Preserve local skills when upstream duplicates exist unless the user asks for a migration.
 - Do not bulk reinstall or symlink new payloads into active roots. Permanent skill deletion is allowed only when the user explicitly requests hard-delete pruning, after a manifest with counts and hashes exists, and after explicit destructive confirmation.
 - After skill changes, run `rtk proxy python scripts/check_skill_hygiene.py` from this repo when available.
-- `graphify` remains the active code graph tool unless a new review clearly favors migration with rollback.
+- For complex repository exploration, use `graphify` when a relevant, current graph exists. No graph generation for routine lookups.

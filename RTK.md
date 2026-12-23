@@ -1,64 +1,10 @@
-# RTK - Rust Token Killer (Codex CLI)
+# RTK shell policy
 
-**Usage**: Token-optimized CLI proxy for shell commands.
+Use `rtk <command>` for every host shell operation. Check `rtk --version` and `rtk run --help` for installed capabilities, not a pinned version.
 
-Current local version: `rtk 0.43.0`.
-
-## Rule
-
-Always prefix shell commands with `rtk`.
-Default form: `rtk <command>`.
-Use `rtk --ultra-compact -v <rtk-subcommand> ...` only for RTK subcommands that
-are confirmed compatible. For passthrough/native commands, prefer
-`rtk <command>`.
-Never run native commands as `rtk --ultra-compact -v <command>`.
-
-Examples:
-
-```bash
-rtk git status
-rtk cargo test
-rtk npm run build
-rtk pytest -q
-```
-
-Prefer compact RTK-native routes:
-
-```bash
-rtk read <file>        # instead of cat <file>
-rtk grep ...           # instead of grep ...
-rtk ls ...             # instead of ls ...
-rtk find ...           # instead of find ...
-rtk gh api ...         # instead of gh api ...
-rtk curl ...           # instead of curl ...
-rtk wc ...             # instead of wc ...
-```
-
-Native routes are narrow wrappers, not full shell replacements. Known rule:
-`rtk find` supports simple find queries only. For compound predicates/actions
-(`-o`, `-not`, `-exec`, complex grouping), use:
-
-```bash
-rtk proxy find <args>
-rtk run "find <args>"
-```
-
-If a compact route rejects syntax, switch route once instead of retrying the
-same failing form.
-
-## Meta Commands
-
-```bash
-rtk --ultra-compact -v gain            # Token savings analytics
-rtk --ultra-compact -v gain --history  # Recent command savings history
-rtk proxy <cmd>           # Run raw command without filtering
-```
-
-## Verification
-
-```bash
-rtk --version
-# expected: rtk 0.43.0
-rtk --ultra-compact -v gain
-rtk proxy which rtk
-```
+- Prefer native routes: `rtk read`, `rtk grep`, `rtk ls`, `rtk find`, `rtk git`, `rtk curl`, `rtk wc`.
+- Use `rtk run -c "command1 && command2"` for a shell script, including pipes, redirection and globbing. Keep untrusted values out of the command string. Pass literal arguments separately when possible.
+- Use `rtk proxy <command>` for raw output, machine-readable protocols or unsupported routes, including complex `find` predicates.
+- Never wrap native commands in `rtk --ultra-compact -v`. Do not rely on implicit shell detection.
+- If RTK or a required capability is unavailable, report it. Do not bypass host restrictions or broaden permissions.
+- Shell wrappers do not imply permission to execute their payloads outside the sandbox.

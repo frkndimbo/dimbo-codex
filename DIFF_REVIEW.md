@@ -6,6 +6,7 @@ One-line summary: final review checks whether the diff matches spec, avoids scop
 - User intent: every changed file must map to the requested outcome.
 - Safety: no secrets, broad trust, destructive commands, or silent prod impact.
 - Correctness: config keys valid, links resolvable, generated files reproducible.
+- For coding, apply `universal-defensive-coding` to changed paths: failure behavior, cleanup, concurrency, new diagnostics and avoidable complexity. Do not prescribe unrelated refactors.
 - Tokenomics: no bloated AGENTS text, repeated guidance, or static loading of optional resources.
 - Hygiene: no `.bak`, `*.example`, `*~`, broad staging, or unrelated refactor.
 
@@ -16,5 +17,5 @@ One-line summary: final review checks whether the diff matches spec, avoids scop
 - Rollback path.
 
 ## Escalation
-- Use `cx/gpt-5.5-xhigh` for final review of auth, infra, security, agent policy, MCP, or multi-file config.
-- Use medium profile for small docs-only changes after checks pass.
+- Review auth, infra, security, agent policy, MCP and multi-file config in depth. Keep the active model and verify rollback.
+- Keep small docs-only changes on the active config after checks pass.

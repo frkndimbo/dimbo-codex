@@ -3,7 +3,8 @@
 ## Code Changes
 - Run the narrowest relevant checks first, then broader checks if risk warrants.
 - Use project scripts when present; otherwise use language/tool defaults.
-- Fix feasible failures before final response.
+- Compare build, lint and type diagnostics with the project baseline; fix introduced failures and warnings without relaxing checks. Report pre-existing failures separately.
+- For coding, check normal behavior and the highest-risk failure path from `universal-defensive-coding`. Verify cleanup and bounded waits where relevant. For T3 include rollback evidence.
 - If no build/test system exists, state `no build verification available`.
 - If checks partially fail, report the exact failed commands, whether failure is pre-existing or introduced, and suspected cause. Do not report partial pass as full pass.
 
