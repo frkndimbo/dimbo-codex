@@ -1,6 +1,6 @@
-# Centralized AI Configuration: Codex dan Antigravity
+# Centralized AI Configuration: Codex dan Antigravity CLI
 
-`~/.codex` adalah sumber kebijakan dan katalog skill. Codex membaca `AGENTS.md`; Antigravity CLI dan IDE memakai salinan aturan native yang disinkronkan manual. Model, izin, kredensial, MCP, hook, dan memori tetap milik masing-masing runtime.
+`~/.codex` adalah sumber kebijakan dan katalog skill. Codex membaca `AGENTS.md`; Antigravity CLI memakai aturan native yang disinkronkan manual. Model, izin, kredensial, MCP, hook, dan memori tetap milik masing-masing runtime.
 
 ## Pemakaian harian
 
@@ -20,7 +20,15 @@ rtk proxy python3 scripts/agent_config.py sync --apply --expect ID_PREVIEW
 rtk proxy python3 scripts/agent_config.py diff
 ```
 
-`diff` kedua harus menampilkan `up to date`. Mulai sesi baru di setiap klien. Untuk uji manual, tanyakan nama skill T2, wrapper shell dan kompiler C++ tanpa menyebut jawabannya. Harapannya: `universal-defensive-coding`, `rtk`, `zig c++`. Registrasi di disk bukan bukti bahwa setiap versi IDE telah memuatnya.
+`diff` kedua harus menampilkan `up to date`. Mulai sesi baru di setiap CLI. Untuk uji manual, tanyakan nama skill T2, wrapper shell dan kompiler C++ tanpa menyebut jawabannya. Harapannya: `universal-defensive-coding`, `rtk`, `zig c++`.
+
+## Konteks dan Ponytail
+
+- Template Codex menetapkan `[skills].max_context_tokens = 2000`. Anggaran ini membatasi katalog otomatis, bukan ukuran prompt keseluruhan. Bila pencarian skill terganggu, uji 3000. Jangan hapus skill untuk memangkas daftar prompt.
+- Jika metadata terpotong, cek indeks inti lalu cari berkas `SKILL.md` di katalog lokal. Jumlah skill sistem berbeda antarversi Codex.
+- Template menonaktifkan plugin Ponytail secara default. Instalasi yang sudah memakai plugin dapat mempertahankan skill manual: nonaktifkan tiga hook di `hooks.state` sesuai template, tanpa `trusted_hash` atau `trusted_content_hash` pada ketiganya. Terapkan perubahan yang sama secara terpisah pada snapshot frozen bila ada. Jangan menyalin konfigurasi privat ke Git.
+- `doctor` melaporkan pengaturan hook Ponytail yang aktif, hilang saat plugin aktif, atau masih dipercaya. Setelah pembaruan plugin, periksa juga daftar hook runtime. Jangan mengubah cache plugin atau hook Graphify.
+- `status` menampilkan ringkasan sinkronisasi. `doctor` hanya mengaudit dokumen lama di home. Gunakan `guard` untuk membandingkan konfigurasi aktif dan frozen.
 
 ## Sumber dan batas perubahan
 

@@ -24,6 +24,23 @@ GRAPHIFY = AGY / "rules/rtk-graphify.md"
 LEGACY_RTK_GRAPHIFY = "d62a9b5941c11593b097a3646b3b60af7a876b111647cd20eaddce9d8b50f717"
 TEMPLATE = "config/config.toml.template"
 SKILL_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+PONYTAIL = "ponytail@ponytail"
+PONYTAIL_HOOKS = {
+    f"{PONYTAIL}:hooks/claude-codex-hooks.json:{event}:0:0"
+    for event in ("session_start", "user_prompt_submit", "subagent_start")
+}
+
+
+def ponytail_issues(config):
+    states = config.get("hooks", {}).get("state", {})
+    keys = {key for key in states if key.startswith(PONYTAIL + ":")}
+    if config.get("plugins", {}).get(PONYTAIL, {}).get("enabled"):
+        keys |= PONYTAIL_HOOKS
+    return sum(
+        states.get(key, {}).get("enabled") is not False
+        or bool({"trusted_hash", "trusted_content_hash"} & states.get(key, {}).keys())
+        for key in keys
+    )
 
 
 def unique_keys(pairs):
@@ -55,7 +72,7 @@ def validate_skill(name):
                 f"invalid {field}: {name}")
         if field == "name":
             require(values[0] == name, f"skill name mismatch: {name}")
-    return relative
+    return relative, content
 
 
 def manifest():
@@ -67,23 +84,30 @@ def manifest():
     names = json.loads(read(SOURCE / "config/skills-core.json") or b"null")
     require(isinstance(names, list) and "universal-defensive-coding" in names,
             "missing defensive coding skill")
-    files = list(config["install"]["files"])
-    for relative in files:
-        require(re.fullmatch(r"(?:AGENTS|RTK|SPEC_DESIGN|WORKFLOW|VERIFY|EVAL_DESIGN|DIFF_REVIEW|SKILLS_POLICY|TOKENOMICS)\.md|"
-                             r"config/(agents\.toml|skills-core\.json|config\.toml\.template)|"
-                             r"scripts/(agent_config\.py|agent_files\.py|check_skill_hygiene\.py|config_guard\.sh|install\.sh|install\.ps1)|"
-                             r"adapters/antigravity/shared\.md|skills/idea-refine/(examples\.md|frameworks\.md|"
-                             r"refinement-criteria\.md|scripts/idea-refine\.sh)", relative),
-                "unexpected install path")
-        require(read(SOURCE / relative), f"missing distribution file: {relative}")
-    files.extend(validate_skill(name) for name in names)
-    require(len(files) == len(set(files)), "duplicate install file or skill")
-    require({"AGENTS.md", "config/agents.toml", "config/skills-core.json", TEMPLATE,
-             "scripts/agent_config.py", "scripts/agent_files.py", "adapters/antigravity/shared.md"}
-            <= set(files), "incomplete distribution")
-    template = parse_config(read(SOURCE / TEMPLATE), TEMPLATE)
+    paths = config["install"]["files"]
+    required = {
+        "AGENTS.md", "RTK.md", "WORKFLOW.md", "SPEC_DESIGN.md", "VERIFY.md",
+        "EVAL_DESIGN.md", "DIFF_REVIEW.md", "SKILLS_POLICY.md", "TOKENOMICS.md",
+        "config/agents.toml", "config/skills-core.json", TEMPLATE,
+        "adapters/antigravity/shared.md", "scripts/agent_config.py", "scripts/agent_files.py",
+        "scripts/check_skill_hygiene.py", "scripts/config_guard.sh",
+        "scripts/install.sh", "scripts/install.ps1",
+        "skills/idea-refine/examples.md", "skills/idea-refine/frameworks.md",
+        "skills/idea-refine/refinement-criteria.md", "skills/idea-refine/scripts/idea-refine.sh",
+    }
+    require(isinstance(paths, list) and set(paths) == required, "invalid distribution allowlist")
+    files = {relative: read(SOURCE / relative) for relative in paths}
+    for relative, content in files.items():
+        require(content, f"missing distribution file: {relative}")
+    files.update(validate_skill(name) for name in names)
+    require(len(files) == len(paths) + len(names), "duplicate install file or skill")
+    template = parse_config(files[TEMPLATE], TEMPLATE)
     require(template.get("approval_policy") == "on-request" and
             template.get("sandbox_mode") == "workspace-write", "unsafe template defaults")
+    require(template["plugins"][PONYTAIL]["enabled"] is False
+            and PONYTAIL_HOOKS <= template["hooks"]["state"].keys()
+            and not ponytail_issues(template), "unsafe Ponytail defaults")
+    require(template["skills"]["max_context_tokens"] in (2000, 3000), "unexpected catalog budget")
     return adapter, names, files
 
 
@@ -95,13 +119,13 @@ def install(files, args):
     require(not SOURCE.is_relative_to(HOME) and not HOME.is_relative_to(SOURCE),
             "overlapping source and destination")
     changes = []
-    for relative in files:
+    for relative, content in files.items():
         target = HOME / relative
         mode = 0o700 if relative.endswith(".sh") else 0o600
-        changes.append(Change(target, read(target), read(SOURCE / relative), mode))
+        changes.append(Change(target, read(target), content, mode))
     active = read(CONFIG)
     if active is None or args.force_config:
-        changes.append(Change(CONFIG, active, read(SOURCE / TEMPLATE)))
+        changes.append(Change(CONFIG, active, files[TEMPLATE]))
     else:
         print("config.toml preserved")
     preview(changes)
@@ -110,10 +134,10 @@ def install(files, args):
 
 
 def confirm(changes, args, operation):
-    token = preview(changes)
     if not any(item.before != item.after for item in changes):
         print("up to date")
         return
+    token = preview(changes)
     if not getattr(args, "apply", False):
         print("preview only; use --apply --expect", token)
         return
@@ -141,11 +165,11 @@ def guard(args):
         confirm([Change(FROZEN, frozen, active)], args, "guard")
 
 
-def render_rule(target):
-    template = read(SOURCE / "adapters/antigravity/shared.md").decode()
+def render_rule(target, files):
+    template = files["adapters/antigravity/shared.md"].decode()
     require(template.count("{{policy}}") == 1 and "trigger: always_on" in template,
             "invalid Antigravity template")
-    policy = read(SOURCE / "AGENTS.md").decode().strip()
+    policy = files["AGENTS.md"].decode().strip()
     body = template.replace("{{policy}}", policy).encode()
     rendered = body + f"\n<!-- generated-sha256: {fingerprint(body)} -->\n".encode()
     require(len(rendered) <= 24000, "Antigravity rule exceeds file limit")
@@ -172,7 +196,7 @@ For complex repository exploration, prefer Graphify query, path or explain when 
 """)]
 
 
-def merge_skills(target, catalog, names):
+def merge_skills(target, catalog, names, *, verbose=False):
     previous = read(target)
     data = {} if previous is None else json.loads(previous, object_pairs_hook=unique_keys)
     require(isinstance(data, dict), "skills.json must be an object")
@@ -195,7 +219,8 @@ def merge_skills(target, catalog, names):
             "core skill excluded locally; resolve manually")
     additions = [name for name in names if name not in selected]
     if additions:
-        print("register:", ", ".join(additions))
+        if verbose:
+            print("register:", ", ".join(additions))
         selected.extend(additions)
         updated = (json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode()
     else:
@@ -219,8 +244,9 @@ def permissions(args):
 
 
 def diagnostics():
-    for tool in ("codex", "agy", "rtk", "zig"):
-        print(tool, "available" if shutil.which(tool) else "not found")
+    missing = [tool for tool in ("codex", "agy", "rtk", "zig") if not shutil.which(tool)]
+    if missing:
+        print("missing tools:", ", ".join(missing))
     for path in (USER / "AGENTS.md", USER / "GEMINI.md", USER / ".gemini/GEMINI.md", GRAPHIFY):
         if path.is_file():
             text = path.read_text(errors="replace")
@@ -229,9 +255,19 @@ def diagnostics():
                        ("legacy precedence", r"AGENTS.md` wins")) if re.search(pattern, text)]
             if markers:
                 print(f"review local {path}: {', '.join(markers)}")
-    if read(CONFIG) is not None:
-        guard(argparse.Namespace(snapshot=False, restore=False))
-    print("local allow rules:", (read(RULES) or b"").count(b'decision="allow"'))
+    for path in (CONFIG, FROZEN):
+        data = read(path)
+        if data is None:
+            continue
+        config = parse_config(data, path.name)
+        issues = ponytail_issues(config)
+        if issues:
+            print(f"review {path.name}: {issues} Ponytail hooks not disabled or still trusted")
+        if config.get("skills", {}).get("max_context_tokens") not in (2000, 3000):
+            print(f"review {path.name}: nonstandard skill budget")
+    allowed = (read(RULES) or b"").count(b'decision="allow"')
+    if allowed:
+        print("local allow rules:", allowed)
 
 
 def main():
@@ -264,25 +300,30 @@ def main():
     if args.command == "rollback":
         return rollback(HOME, args.id, {"sync": {rule, registry, GRAPHIFY}, "guard": {CONFIG, FROZEN},
                         "permissions": {RULES}, "install": {HOME / name for name in files} | {CONFIG}})
-    print(f"manifest valid: {len(names)} core skills, {len(files)} files")
     if args.command == "validate":
+        print(f"manifest valid: {len(names)} core skills, {len(files)} files")
         return
-    if args.command in ("status", "doctor"):
+    if args.command == "doctor":
         diagnostics()
     if args.command == "sync":
         require(SOURCE == HOME == USER / ".codex", "sync must run from installed ~/.codex")
-    changes = [render_rule(rule), merge_skills(registry, adapter["catalog"], names)]
+    previewing = args.command in ("diff", "sync")
+    changes = [
+        render_rule(rule, files),
+        merge_skills(registry, adapter["catalog"], names, verbose=previewing),
+    ]
     changes.extend(consolidate_graphify())
-    if args.command in ("diff", "sync"):
+    if previewing:
         confirm(changes, args, "sync")
     else:
-        print("Antigravity pending files:", sum(item.before != item.after for item in changes))
+        pending = sum(item.before != item.after for item in changes)
+        print(f"{len(names)} core skills; Antigravity pending files: {pending}")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (KeyError, TypeError, UnicodeError, json.JSONDecodeError):
+    except (AttributeError, KeyError, TypeError, UnicodeError, json.JSONDecodeError):
         sys.exit("invalid configuration structure or encoding; inspect locally")
     except (OSError, ValueError, EOFError) as error:
         sys.exit(str(error))

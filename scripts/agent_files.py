@@ -43,19 +43,18 @@ class Change:
             self.path.unlink()
             return
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        with tempfile.NamedTemporaryFile(dir=self.path.parent, delete=False) as handle:
-            temp = Path(handle.name)
-            try:
+        handle = tempfile.NamedTemporaryFile(dir=self.path.parent, delete=False)
+        temp = Path(handle.name)
+        try:
+            with handle:
                 handle.write(self.after)
                 handle.flush()
                 os.fsync(handle.fileno())
-                handle.close()
-                temp.chmod(self.mode)
-                self.verify()
-                os.replace(temp, self.path)
-            finally:
-                handle.close()
-                temp.unlink(missing_ok=True)
+            temp.chmod(self.mode)
+            self.verify()
+            os.replace(temp, self.path)
+        finally:
+            temp.unlink(missing_ok=True)
 
 
 def preview(changes):

@@ -28,10 +28,22 @@ prevent_idle_sleep = true
 [memories]
 disable_on_external_context = true
 
+[skills]
+max_context_tokens = 2000
+
 [plugins."superpowers@openai-curated"]
 enabled = false
 
 [plugins."ponytail@ponytail"]
+enabled = false
+
+[hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:session_start:0:0"]
+enabled = false
+
+[hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:user_prompt_submit:0:0"]
+enabled = false
+
+[hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:subagent_start:0:0"]
 enabled = false
 
 # Add local model providers, MCP servers, trusted projects, and secrets locally.

@@ -1,21 +1,11 @@
-# Diff Review
+# Diff review
 
-One-line summary: final review checks whether the diff matches spec, avoids scope creep, and leaves rollback clear.
+Review the actual diff before completion.
 
-## Review Order
-- User intent: every changed file must map to the requested outcome.
-- Safety: no secrets, broad trust, destructive commands, or silent prod impact.
-- Correctness: config keys valid, links resolvable, generated files reproducible.
-- For coding, apply `universal-defensive-coding` to changed paths: failure behavior, cleanup, concurrency, new diagnostics and avoidable complexity. Do not prescribe unrelated refactors.
-- Tokenomics: no bloated AGENTS text, repeated guidance, or static loading of optional resources.
-- Hygiene: no `.bak`, `*.example`, `*~`, broad staging, or unrelated refactor.
+- Scope: map edits to requested outcomes. Preserve unrelated work.
+- Safety: check authorization, sensitive data, trust changes, production effects and rollback. Review T3 changes in depth on the active runtime.
+- Correctness: validate configuration, references and reproducibility. Apply defensive coding to changed behavior, including failure handling, concurrency, cleanup, diagnostics and complexity.
+- Context: avoid duplicated policy, irrelevant skills and unconditional loading.
+- Hygiene: reject stray artifacts, backup copies or broad staging. Verify the staged diff separately before publishing.
 
-## Required Output
-- Changed files grouped by purpose.
-- Verification commands with pass/fail.
-- Known residual risk.
-- Rollback path.
-
-## Escalation
-- Review auth, infra, security, agent policy, MCP and multi-file config in depth. Keep the active model and verify rollback.
-- Keep small docs-only changes on the active config after checks pass.
+Report changes by purpose, check results, outstanding risks and recovery steps.

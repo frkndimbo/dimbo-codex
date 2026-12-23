@@ -1,43 +1,12 @@
-# Verification Policy
+# Verification
 
-## Code Changes
-- Run the narrowest relevant checks first, then broader checks if risk warrants.
-- Use project scripts when present; otherwise use language/tool defaults.
-- Compare build, lint and type diagnostics with the project baseline; fix introduced failures and warnings without relaxing checks. Report pre-existing failures separately.
-- For coding, check normal behavior and the highest-risk failure path from `universal-defensive-coding`. Verify cleanup and bounded waits where relevant. For T3 include rollback evidence.
-- If no build/test system exists, state `no build verification available`.
-- If checks partially fail, report the exact failed commands, whether failure is pre-existing or introduced, and suspected cause. Do not report partial pass as full pass.
+Choose relevant project checks before editing. Start narrow; expand with risk.
 
-## Default Commands
-- Bun projects: `rtk bun test`, `rtk bun run check`, `rtk bun run build` when scripts exist.
-- npm projects: `rtk npm run lint`, `rtk npm run test`, `rtk npm run build` when scripts exist.
-- Go projects: `rtk go test ./...`; if cache is blocked, use a writable `GOCACHE` under `/tmp`.
-- Rust projects: `rtk cargo test` and `rtk cargo clippy` when configured.
-- Python projects: use the project runner (`uv`, `pytest`, `ruff`, `mypy`) already present.
+- Prefer existing scripts. Examples: `rtk bun test`, `rtk npm run lint`, `rtk go test ./...`, `rtk cargo test` and configured Clippy. Use the existing Python environment and runner.
+- Compare lint, build and type results to baseline. Fix introduced failures and warnings; never weaken checks or refactor unrelated code.
+- Exercise normal behavior and the most consequential failure. Check cleanup, bounded waits and recovery when applicable. For UI changes inspect rendered layout and responsiveness.
+- Confirm targets and permissions before writes. Use `apply_patch` for source edits. Verify changed paths and content. Preview configuration transactions and preserve recoverable prior state.
+- For T3, test rollback in isolation. Keep security work authorized and defensive. Redact credentials, private prompts and configuration values.
+- Research: verify version-sensitive claims against current official docs. Use academic discovery tools for papers. Cite sources.
 
-## File Operations
-- Verify paths before writing outside the current project.
-- Make a backup before overwriting important files.
-- After file creation or edit, confirm existence and inspect relevant content.
-- For tracked-file edits, use `apply_patch` when available; avoid rewrite-style shell edits unless patching is unavailable and the change is narrowly targeted.
-
-## Research And Docs
-- Cite sources used.
-- Check current docs for version-sensitive libraries, APIs, CLIs, and cloud services.
-- Use `paper-search-mcp` for academic paper discovery before generic web.
-
-## Frontend/UI
-- Run build/type checks.
-- For visual changes, inspect rendered output or screenshots when tooling is available.
-- Confirm text does not overflow or overlap on desktop and mobile when the change affects layout.
-
-## Security
-- Treat security testing as authorized defensive work only.
-- Avoid printing secrets.
-- For auth, DB, infrastructure, or production config changes, include rollback notes or confirm reversibility.
-
-## Completion Report
-- Summarize changed files.
-- Report commands run and pass/fail status, including partial failures with cause.
-- State assumptions made during verification that could affect validity.
-- State any skipped verification and why.
+Report what changed, checks run, skipped checks and why, pre-existing versus introduced failures, assumptions and residual risks. Include recovery steps for sensitive changes. Never present partial verification as a pass.
