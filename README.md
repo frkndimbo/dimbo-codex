@@ -7,17 +7,17 @@
 Jalankan dari `~/.codex` dengan Python 3.11+ dan RTK. Tidak perlu daemon atau paket Python tambahan.
 
 ```sh
-rtk proxy python3 scripts/agent_config.py status
-rtk proxy python3 scripts/agent_config.py doctor
-rtk proxy python3 scripts/agent_config.py validate
-rtk proxy python3 scripts/agent_config.py diff
+python3 scripts/agent_config.py status
+python3 scripts/agent_config.py doctor
+python3 scripts/agent_config.py validate
+python3 scripts/agent_config.py diff
 ```
 
 Periksa target, daftar skill tambahan, dan ID preview. Terapkan hanya setelah menyetujui perubahan. Ganti `ID_PREVIEW` dengan ID hasil `diff` atau gunakan `sync --apply` di terminal interaktif lalu ketik ID.
 
 ```sh
-rtk proxy python3 scripts/agent_config.py sync --apply --expect ID_PREVIEW
-rtk proxy python3 scripts/agent_config.py diff
+python3 scripts/agent_config.py sync --apply --expect ID_PREVIEW
+python3 scripts/agent_config.py diff
 ```
 
 `diff` kedua harus menampilkan `up to date`. Mulai sesi baru di setiap CLI. Untuk uji manual, tanyakan nama skill T2, wrapper shell dan kompiler C++ tanpa menyebut jawabannya. Harapannya: `universal-defensive-coding`, `rtk`, `zig c++`.
@@ -41,15 +41,15 @@ rtk proxy python3 scripts/agent_config.py diff
 ## Instalasi dari clone terpisah
 
 ```sh
-rtk proxy sh scripts/install.sh --dry-run
-rtk proxy sh scripts/install.sh
+sh scripts/install.sh --dry-run
+sh scripts/install.sh
 ```
 
 Windows PowerShell:
 
 ```powershell
-rtk proxy powershell -File scripts/install.ps1 -DryRun
-rtk proxy powershell -File scripts/install.ps1
+powershell -File scripts/install.ps1 -DryRun
+powershell -File scripts/install.ps1
 ```
 
 Kedua installer memakai implementasi yang sama. Tujuan default `~/.codex`, dapat diganti melalui `CODEX_HOME` untuk instalasi terisolasi. Installer hanya menyalin berkas manifest yang berbeda. Saat sumber sama dengan tujuan, tidak ada penyalinan. `config.toml` dibuat dari template jika belum ada. `--force-config` atau `-ForceConfig` mengganti konfigurasi aktif hanya dari clone terpisah; cek dry-run terlebih dahulu. Installer tidak menjalankan guard atau sinkronisasi Antigravity.
@@ -59,10 +59,10 @@ Kedua installer memakai implementasi yang sama. Tujuan default `~/.codex`, dapat
 `scripts/config_guard.sh` hanya memeriksa TOML dan melaporkan perbedaan dari snapshot lokal bila tersedia. Pemanggilan oleh systemd tidak memulihkan atau menulis konfigurasi. Provider lokal, termasuk 9Router, tidak dikunci.
 
 ```sh
-rtk proxy python3 scripts/agent_config.py guard
-rtk proxy python3 scripts/agent_config.py guard --snapshot
-rtk proxy python3 scripts/agent_config.py guard --restore
-rtk proxy python3 scripts/agent_config.py permissions
+python3 scripts/agent_config.py guard
+python3 scripts/agent_config.py guard --snapshot
+python3 scripts/agent_config.py guard --restore
+python3 scripts/agent_config.py permissions
 ```
 
 Tiga perintah terakhir menampilkan preview terpisah. Setelah persetujuan, ulangi perintah yang dipilih dengan `--apply --expect ID_PREVIEW`. `--snapshot` menyimpan seluruh konfigurasi privat; `--restore` menggantinya dengan snapshot tervalidasi. `permissions` mencabut aturan `allow` RTK satu baris dalam format lokal yang dikenali, bukan aturan lain. Tinjau manual format lain. Izin tidak ikut installer maupun sinkronisasi.
@@ -72,9 +72,9 @@ Tiga perintah terakhir menampilkan preview terpisah. Setelah persetujuan, ulangi
 Setiap transaksi yang mengubah berkas mencetak ID snapshot di `~/.codex/backups/agent-config/`. Direktori ini privat dan dapat memuat konfigurasi sensitif. Jangan commit atau bagikan. ID snapshot berbeda dari ID preview.
 
 ```sh
-rtk proxy python3 scripts/agent_config.py rollback ID_SNAPSHOT
-rtk proxy python3 scripts/check_skill_hygiene.py
-rtk proxy python3 scripts/agent_config.py doctor
+python3 scripts/agent_config.py rollback ID_SNAPSHOT
+python3 scripts/check_skill_hygiene.py
+python3 scripts/agent_config.py doctor
 ```
 
 Rollback mengganti berkas yang dikelola dan menghapus berkas yang dibuat transaksi tersebut, setelah memeriksa perubahan lokal. Operasi menolak perubahan bersamaan dan membuat snapshot pembalik. Gunakan `CODEX_HOME` yang sama dengan transaksi asal. Bila transaksi gagal, periksa laporan pemulihan dan ID snapshot. Jika proses mati mendadak, verifikasi tidak ada penulis aktif sebelum menangani direktori `.lock` secara manual.
