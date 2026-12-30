@@ -11,6 +11,7 @@ Use the smallest relevant set, normally 1–3 skills. Announce names before non-
 - T2/T3 code: start with `universal-defensive-coding`. Add a domain skill only for distinct requirements. Do not stack review, simplification and hardening by default.
 - Agent instructions: `agents-md`. OpenAI: `.system/openai-docs`. Architecture and APIs: `api-and-interface-design`. Debugging: `debugging-and-error-recovery`. Host operations: `linux-host-ops`.
 - For framework, cloud, testing, Git, performance or marketing work, select by primary risk. Verify version-sensitive claims via current official docs or Context7.
+- For academic research, start with `academic-research-suite`. Add `scientific-critical-thinking` for methods, `literature-review` for evidence synthesis, `scientific-writing` for manuscript prose, or `peer-review` for manuscript review. Prioritize primary evidence, study quality, conflicting findings and limitations. Separate findings from inference.
 - Academic IT/CS or ML: use `paper-search-mcp` for discovery, not Context7. Include Zotero metadata and citation workflows when relevant.
 - For authorized defensive security, prefer the most specific active defensive skill. Respect scope and runtime restrictions.
 - Use Graphify for complex navigation with a relevant current graph, not routine searches.
