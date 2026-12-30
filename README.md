@@ -67,6 +67,20 @@ rtk proxy python3 scripts/agent_config.py permissions
 
 Tiga perintah terakhir menampilkan preview terpisah. Setelah persetujuan, ulangi perintah yang dipilih dengan `--apply --expect ID_PREVIEW`. `--snapshot` menyimpan seluruh konfigurasi privat; `--restore` menggantinya dengan snapshot tervalidasi. `permissions` mencabut aturan `allow` RTK satu baris dalam format lokal yang dikenali, bukan aturan lain. Tinjau manual format lain. Izin tidak ikut installer maupun sinkronisasi.
 
+## Routing riset dan benchmark
+
+Ikuti [SKILLS_POLICY.md](SKILLS_POLICY.md). Mulai riset akademik dengan `academic-research-suite`. Pilih pendamping sesuai tugas: `scientific-critical-thinking` untuk metode, `literature-review` untuk sintesis, `scientific-writing` untuk penulisan manuskrip, atau `peer-review` untuk penelaahan. Gunakan katalog lokal untuk menemukan berkas skill dan referensinya.
+
+Pilot GPT-6.2 Sol High menguji 108 jawaban. Hanya routing riset maju ke validasi 120 jawaban. Akurasi naik dari 4,7167 ke 4,7500 (skala 0-5) dan kualitas dari 96,75 ke 97,13 (skala 0-100). Routing lolos karena akurasi dan kualitas teramati naik. Interval kepercayaan 95% untuk kedua selisih masih mencakup nol. Routing memakai sekitar 97% lebih banyak token per jawaban. Hasil ini berlaku untuk tugas sintetis dengan bukti yang disediakan dan pemilihan skill yang ditetapkan per kasus.
+
+Jalankan tes offline dari repositori sumber.
+
+```sh
+rtk proxy python3 -B scripts/test_quality_benchmark.py
+```
+
+Lihat [EVAL_DESIGN.md](EVAL_DESIGN.md) untuk pilot, penilaian anonim, dan validasi. Generasi langsung memerlukan router aktif dan berkas skill yang dirujuk dari katalog lokal, termasuk skill di luar distribusi inti. Simpan konfigurasi, snapshot, dan checkpoint di direktori privat di luar repositori. Lanjutkan dari checkpoint hanya saat manifest cocok.
+
 ## Rollback dan verifikasi
 
 Setiap transaksi yang mengubah berkas mencetak ID snapshot di `~/.codex/backups/agent-config/`. Direktori ini privat dan dapat memuat konfigurasi sensitif. Jangan commit atau bagikan. ID snapshot berbeda dari ID preview.
